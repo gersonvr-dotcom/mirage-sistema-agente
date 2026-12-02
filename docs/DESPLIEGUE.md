@@ -116,6 +116,40 @@ Notas:
 - Lo que revisa el sync del Excel Madre (clientes y proyectos con nombres nuevos) sigue siendo trabajo de las pantallas
   *Normalizar clientes* y *Normalizar proyectos*: un nombre duplicado nuevo aparece cada mañana sin aviso hasta que se revise.
 
+## 4c. Conexión con Zoho CRM (solo lectura)
+Con el CRM conectado, el agente responde «¿cuál es el contacto de X?» con buscar_contactos_crm / buscar_cuenta_crm (cuenta, cargo,
+correo, teléfono). Sin las variables, responde que el CRM no está conectado y ofrece las OPs y proyectos. La API de Zoho **no usa
+usuario y contraseña**: solo OAuth con un Self Client. Quien administre el CRM hace los pasos 1 y 2; las credenciales nunca se pegan
+en chats ni en el repositorio.
+
+1. [ ] Confirmar la región: la URL del CRM dice cuál (`crm.zoho.com` = EE. UU.; `.eu`, `.com.mx`, `.in`… cambian las direcciones de
+       `CRM_ACCOUNTS_URL` y `CRM_API_URL`). Si es posible, usar un usuario de integración con perfil de solo lectura: el token hereda
+       los permisos de quien crea el Self Client.
+2. [ ] En `api-console.zoho.com` → **Self Client**: copiar el *Client ID* y el *Client Secret*; en *Generate Code* poner los permisos
+       (todos de lectura) `ZohoCRM.modules.accounts.READ,ZohoCRM.modules.contacts.READ,ZohoCRM.modules.deals.READ,ZohoCRM.coql.READ`
+       y generar el código (caduca en pocos minutos y sirve una vez).
+3. [ ] En el `.env` local poner `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET` (y `CRM_ACCOUNTS_URL` / `CRM_API_URL` si no es EE. UU.). Canjear el
+       código sin mostrarlo en pantalla (zsh); guarda `CRM_REFRESH_TOKEN` en el `.env` y no lo imprime:
+       ```
+       read -s "C?Código: "
+       node --env-file=.env scripts/zoho_canjear_codigo.mjs "$C"
+       unset C
+       ```
+4. [ ] Copiar `CRM_CLIENT_ID`, `CRM_CLIENT_SECRET`, `CRM_REFRESH_TOKEN`, `CRM_ACCOUNTS_URL` y `CRM_API_URL` a Plesk → Node.js → Variables de
+       entorno y **Restart App**.
+5. [ ] Configuración → **Conexión con el CRM (Zoho)** → *Probar conexión*: debe decir "Conexión correcta". Un error de *scope* indica
+       que falta un permiso en el paso 2; "credenciales rechazadas", el Client ID/Secret, el refresh token o la región.
+6. [ ] En el chat: «¿Cuál es el contacto de RM Arquitectura?» → devuelve el contacto (si la coincidencia es aproximada, dice con qué
+       cuenta del CRM la encontró). Verificar con administrador y operador.
+
+Notas:
+- Solo lectura: el código no tiene ninguna llamada que cree o modifique datos en Zoho.
+- Los datos de contacto que devuelve el CRM **no se guardan** en el historial de la conversación de la base de datos; la respuesta escrita
+  del agente sí queda (es lo que el usuario pidió ver). Si otra pregunta los necesita, el agente vuelve a consultar (hay caché de 10 minutos).
+- Las lecturas se guardan 10 minutos en memoria para cuidar el límite diario de llamadas del plan de Zoho; un Restart App la vacía.
+- Los nombres de campo de Zoho (`Account_Name`, `Title`, `Email`, `Phone`, `Mobile`…) están en `src/services/crm.js`. Si la cuenta usa campos
+  personalizados o nombres distintos, se ajustan ahí.
+
 ## 5. Verificación con una consulta real
 - [ ] Como **administrador**, en el chat: «¿Qué constructora compró más m² en 2026?» → responde con el criterio (solo M2, sin
       anuladas ni internos) y coincide con el ranking del Dashboard.

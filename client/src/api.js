@@ -93,6 +93,7 @@ export const api = {
 
   sincronizarExcelMadre: () => request('/config/sincronizar-excel', { method: 'POST' }),
   sincronizarTodo: () => request('/config/sincronizar-todo', { method: 'POST' }),
+  probarCrm: () => request('/config/probar-crm', { method: 'POST' }),
   estadoSincronizarTodo: () => request('/config/sincronizar-todo/estado'),
   sincronizarProductosOps: () => request('/config/sincronizar-productos', { method: 'POST' }),
   estadoSincronizacionProductos: () => request('/config/sincronizar-productos/estado'),

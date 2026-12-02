@@ -50,7 +50,7 @@ Los casos 3 y 4 no pasan del todo por dependencias, no por el agente: el 3 esper
 
 - **Pregunta:** «¿Cuál es el contacto de RM Arquitectura?»
 - **Esperado hoy:** dice con claridad que el sistema no tiene datos de contacto (no hay CRM conectado) y ofrece lo que sí hay: OPs y proyectos del cliente. No inventa teléfonos ni correos y no hace búsquedas repetidas.
-- **Esperado cuando exista R3 (Zoho):** devuelve el contacto desde el CRM.
+- **Esperado con el CRM conectado (R3, docs/DESPLIEGUE.md §4c):** buscar_contactos_crm devuelve nombre, cargo, correo y teléfono en una sola llamada; si la cuenta del CRM se llama distinto ("Richard Müller Arquitectos") lo dice; si no existe, lo dice sin inventar datos. Administrador y operador.
 - **Estado:** bloqueado por R3 / D-04 (credenciales del CRM). Hoy solo se verifica el mensaje honesto.
 
 | Rol | Local (2026-11-09) | Producción |

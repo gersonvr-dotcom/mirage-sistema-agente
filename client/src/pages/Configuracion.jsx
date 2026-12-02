@@ -4,6 +4,7 @@ import { useJob } from '../hooks/useJob';
 import { NormalizarProyectos } from '../components/NormalizarProyectos';
 import { NormalizarClientes } from '../components/NormalizarClientes';
 import { SincronizacionDiaria } from '../components/SincronizacionDiaria';
+import { ConexionCrm } from '../components/ConexionCrm';
 
 export function Configuracion() {
   const [sincronizandoExcel, setSincronizandoExcel] = useState(false);
@@ -375,6 +376,8 @@ export function Configuracion() {
           )}
         </>
       )}
+
+      <ConexionCrm />
 
       <h2 style={{ marginTop: 32 }}>Normalizar clientes (nombres duplicados)</h2>
       <p className="chat-empty">

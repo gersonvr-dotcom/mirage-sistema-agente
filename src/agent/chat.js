@@ -1,6 +1,7 @@
 import { runGeminiChat } from './providers/gemini.js';
 import { runClaudeChat } from './providers/claude.js';
 import { obtenerConversacion, guardarConversacion, registrarAccionAgente } from '../db/queries.js';
+import { ocultarDatosCrm } from './privacidadCrm.js';
 
 const PROVIDERS = {
   gemini: runGeminiChat,
@@ -57,7 +58,7 @@ export async function runAgentChat(usuarioId, userMessage, providerSolicitado, c
   const conversacionId = await guardarConversacion({
     usuarioId,
     provider,
-    historial: history,
+    historial: ocultarDatosCrm(provider, history),
     tokensInput: tokensInputTotal,
     tokensOutput: tokensOutputTotal,
   });

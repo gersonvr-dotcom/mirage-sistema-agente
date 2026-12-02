@@ -3,6 +3,7 @@ import { sincronizarDesdeExcelMadre } from '../services/syncComercial.js';
 import { sincronizarProductosDesdeCarpetas } from '../services/syncProductos.js';
 import { sincronizarCotizacionesDesdeCarpetas } from '../services/syncCotizaciones.js';
 import { sincronizarDocumentosDesdeCarpetas } from '../services/syncDocumentos.js';
+import { clienteCrm } from '../services/crm.js';
 
 export const configRouter = Router();
 
@@ -46,3 +47,13 @@ function registrarJob(ruta, ejecutar, mensajeError) {
 registrarJob('/sincronizar-productos', sincronizarProductosDesdeCarpetas, 'Falló la sincronización de productos:');
 registrarJob('/sincronizar-cotizaciones', sincronizarCotizacionesDesdeCarpetas, 'Falló la sincronización de cotizaciones:');
 registrarJob('/sincronizar-documentos', sincronizarDocumentosDesdeCarpetas, 'Falló la indexación de documentos:');
+
+// Prueba de solo lectura: pide un token y lee una cuenta. No guarda ni modifica nada en el CRM.
+configRouter.post('/probar-crm', async (req, res) => {
+  try {
+    res.json(await clienteCrm().probarConexion());
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'No se pudo probar la conexión con el CRM.', detail: err.message });
+  }
+});

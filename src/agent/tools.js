@@ -19,6 +19,7 @@ import { TIPOS_CLIENTE } from '../db/clienteTipos.js';
 import { buscarProyectosSimilares } from '../services/proyectosSimilares.js';
 import { puedeVerPrecios, sinCamposDePrecio } from '../services/permisosPrecios.js';
 import { listarDocumentosOP, leerDocumentoOP, validarPiVsOp } from './toolsDocumentos.js';
+import { buscarCuentaCrm, buscarContactosCrm } from './toolsCrm.js';
 
 export { puedeVerPrecios, sinCamposDePrecio };
 
@@ -310,6 +311,28 @@ export const TOOL_DEFINITIONS = [
       required: ['proyecto'],
     },
   },
+  {
+    name: 'buscar_cuenta_crm',
+    description: 'Busca una cuenta (empresa o cliente) en el CRM Zoho y devuelve teléfono, sitio web, industria, tipo, responsable y cuenta padre. Tolera variantes del nombre y siglas ("RM Arquitectura" ~ "Richard Müller Arquitectos"): si la coincidencia no es exacta, dilo al usuario. Si hay varias cuentas parecidas devuelve ambiguo:true con candidatos. Si el CRM no está conectado responde crm_no_configurado. Solo lectura.',
+    parametersJsonSchema: {
+      type: 'object',
+      properties: {
+        nombre: { type: 'string', description: 'Nombre de la empresa o cliente, por ejemplo "RM Arquitectura".' },
+      },
+      required: ['nombre'],
+    },
+  },
+  {
+    name: 'buscar_contactos_crm',
+    description: 'Busca contactos (personas) en el CRM Zoho: nombre, cargo, correo, teléfono y móvil, máximo 5. Úsala para "¿cuál es el contacto de X?" o "¿cuál es el correo de la persona Y?". Con "cuenta" resuelve la empresa (tolera variantes y siglas) y devuelve sus contactos en una sola llamada; con "persona" filtra por nombre. Si hay varias cuentas parecidas devuelve ambiguo:true. Si el CRM no está conectado responde crm_no_configurado. Solo lectura.',
+    parametersJsonSchema: {
+      type: 'object',
+      properties: {
+        cuenta: { type: 'string', description: 'Empresa o cliente cuyo contacto se busca, por ejemplo "RM Arquitectura".' },
+        persona: { type: 'string', description: 'Opcional: nombre (o parte) de la persona buscada.' },
+      },
+    },
+  },
 ];
 
 export async function ejecutarTool(name, input, ctx = {}) {
@@ -339,6 +362,10 @@ export async function ejecutarTool(name, input, ctx = {}) {
       return leerDocumentoOP(input, ctx);
     case 'validar_pi_vs_op':
       return validarPiVsOp(input, ctx);
+    case 'buscar_cuenta_crm':
+      return buscarCuentaCrm(input);
+    case 'buscar_contactos_crm':
+      return buscarContactosCrm(input);
     case 'consultar_cliente':
       return buscarPorCliente(input.nombre_cliente);
     case 'consultar_producto':
