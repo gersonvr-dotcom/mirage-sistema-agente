@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../AuthContext';
 
 export function Chat() {
+  const { usuario } = useAuth();
   const [mensajes, setMensajes] = useState([]);
   const [provider, setProvider] = useState('gemini');
   const [usage, setUsage] = useState({ tokensInput: 0, tokensOutput: 0, limit: 200000 });
@@ -87,6 +90,11 @@ export function Chat() {
         <button type="button" className="btn-row-action" onClick={nuevoChat} disabled={enviando}>
           + Nuevo chat
         </button>
+        {usuario?.rol === 'administrador' && (
+          <Link to="/cotizaciones/nueva" className="button-link">
+            Crear Cotización
+          </Link>
+        )}
         <select
           className="btn-row-action"
           value={provider}

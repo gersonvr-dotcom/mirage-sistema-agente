@@ -1,9 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../AuthContext';
 import { etiquetaTipoCliente } from '../clienteTipos';
 
 export function ClienteDetail() {
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.rol === 'administrador';
   const { id } = useParams();
   const [cliente, setCliente] = useState(null);
   const [proyectos, setProyectos] = useState([]);
@@ -65,6 +68,11 @@ export function ClienteDetail() {
           <Link to={`/clientes/${id}/editar`} className="btn-row-action">
             Editar cliente
           </Link>
+          {esAdmin && (
+            <Link to={`/cotizaciones/nueva?cliente_id=${id}`} className="button-link">
+              Crear Cotización
+            </Link>
+          )}
         </div>
       </div>
 

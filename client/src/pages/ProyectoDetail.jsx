@@ -85,6 +85,11 @@ export function ProyectoDetail() {
           <Link to={`/proyectos/${id}/editar`} className="btn-row-action">
             Editar proyecto
           </Link>
+          {esAdmin && (
+            <Link to={`/cotizaciones/nueva?cliente_id=${proyecto.cliente_id}&proyecto_id=${id}`} className="button-link">
+              Crear Cotización
+            </Link>
+          )}
         </div>
       </div>
 

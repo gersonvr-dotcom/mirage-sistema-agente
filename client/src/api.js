@@ -70,6 +70,19 @@ export const api = {
     request(`/proyectos/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   eliminarProyecto: (id) => request(`/proyectos/${id}`, { method: 'DELETE' }),
 
+  opcionesCotizacion: () => request('/cotizaciones/opciones'),
+  siguienteNumeroCotizacion: (vendedor) => request(`/cotizaciones/siguiente-numero?${new URLSearchParams({ vendedor })}`),
+  numeroCotizacionExiste: (numero, excepto) =>
+    request(`/cotizaciones/numero-existe?${new URLSearchParams({ numero, ...(excepto ? { excepto } : {}) })}`),
+  catalogoCotizacion: (q) => request(`/cotizaciones/catalogo?${new URLSearchParams({ q })}`),
+  buscarCotizaciones: (q) => request(`/cotizaciones/buscar?${new URLSearchParams({ q })}`),
+  sugerirPreciosCotizacion: (data) => request('/cotizaciones/sugerir-precios', { method: 'POST', body: JSON.stringify(data) }),
+  calcularCotizacion: (data) => request('/cotizaciones/calcular', { method: 'POST', body: JSON.stringify(data) }),
+  cotizacion: (id) => request(`/cotizaciones/${id}`),
+  crearCotizacion: (data) => request('/cotizaciones', { method: 'POST', body: JSON.stringify(data) }),
+  actualizarCotizacion: (id, data) => request(`/cotizaciones/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  urlExcelCotizacion: (id) => `${BASE}/cotizaciones/${id}/excel`,
+
   productos: () => request('/productos'),
   proveedores: () => request('/proveedores'),
 

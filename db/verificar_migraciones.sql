@@ -71,4 +71,12 @@ UNION ALL
   SELECT 31 AS orden, 'migration_documentos_manuales.sql' AS migracion, 'tabla documentos_op_archivos' AS objeto, (SELECT COUNT(*) > 0 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'documentos_op_archivos') AS aplicado
 UNION ALL
   SELECT 32 AS orden, 'migration_cliente_alias.sql' AS migracion, 'tabla cliente_alias' AS objeto, (SELECT COUNT(*) > 0 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cliente_alias') AS aplicado
+UNION ALL
+  SELECT 33 AS orden, 'migration_cotizaciones_borrador.sql' AS migracion, 'cotizaciones.condiciones' AS objeto, (SELECT COUNT(*) > 0 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cotizaciones' AND COLUMN_NAME = 'condiciones') AS aplicado
+UNION ALL
+  SELECT 34 AS orden, 'migration_cotizaciones_borrador.sql' AS migracion, 'cotizacion_items.seccion' AS objeto, (SELECT COUNT(*) > 0 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cotizacion_items' AND COLUMN_NAME = 'seccion') AS aplicado
+UNION ALL
+  SELECT 35 AS orden, 'migration_cotizaciones_borrador.sql' AS migracion, 'cotizacion_items.m2_por_caja' AS objeto, (SELECT COUNT(*) > 0 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cotizacion_items' AND COLUMN_NAME = 'm2_por_caja') AS aplicado
+UNION ALL
+  SELECT 36 AS orden, 'migration_cotizaciones_borrador.sql' AS migracion, 'cotizacion_items.desperdicio_pct' AS objeto, (SELECT COUNT(*) > 0 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'cotizacion_items' AND COLUMN_NAME = 'desperdicio_pct') AS aplicado
 ) v ORDER BY orden;

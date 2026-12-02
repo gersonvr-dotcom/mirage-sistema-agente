@@ -741,3 +741,23 @@ td {
   margin: 6px 0 6px 4px;
   padding-left: 18px;
 }
+
+/* Editor de cotizaciones */
+.cot-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.cot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; margin: 12px 0; }
+.cot-grid label, .cot-agregar label, .cot-notas { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; }
+.cot-grid small.error { margin: 0; }
+.cot-agregar { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 12px 0; }
+.cot-resultados { list-style: none; margin: 4px 0 0; padding: 0; border: 1px solid #3a3a3a; border-radius: 6px; max-height: 240px; overflow-y: auto; }
+.cot-resultados button { display: block; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid #333; padding: 8px 10px; cursor: pointer; font: inherit; color: inherit; }
+.cot-resultados button:hover { background: rgba(255, 255, 255, 0.07); }
+.cot-lineas input { padding: 4px 6px; font-size: 0.8rem; }
+.cot-lineas td { vertical-align: top; }
+.cot-seccion input { width: 100%; font-weight: 700; }
+.cot-acciones { white-space: nowrap; }
+.cot-acciones button { background: transparent; border: 1px solid #444; border-radius: 4px; color: inherit; cursor: pointer; padding: 2px 6px; margin-right: 2px; }
+.cot-origen { display: block; max-width: 170px; font-size: 0.68rem; line-height: 1.2; margin-top: 2px; opacity: 0.85; }
+.cot-origen-promedio, .cot-origen-sin_precio_reciente, .cot-origen-sin_precio { color: #e6b450; opacity: 1; }
+.cot-notas { margin-top: 8px; }
+.cot-notas textarea { width: 100%; font: inherit; }
+.cot-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }

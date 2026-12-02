@@ -93,6 +93,7 @@ CREATE TABLE cotizaciones (
   impuesto            DECIMAL(14,2) NULL,      -- I.V.A (13% en las cotizaciones vistas; 0 si dice EXONERADO)
   transporte          DECIMAL(14,2) NULL,      -- cargo de transporte entre el SUBTOTAL y el VALOR TOTAL (algunas cotizaciones)
   anticipo_pct        DECIMAL(5,2) NULL,       -- ej. 50.00 (anticipo 50% / previo a entrega 50%)
+  condiciones         TEXT NULL,               -- JSON: forma de pago, validez, notas, asesor, IVA/exonerado (cotizaciones creadas en Mirage)
   created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (proyecto_id) REFERENCES proyectos(id),
   FOREIGN KEY (cliente_id) REFERENCES clientes(id)
@@ -104,6 +105,7 @@ CREATE TABLE cotizacion_items (
   id                INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   cotizacion_id     INT UNSIGNED NOT NULL,
   orden             INT UNSIGNED NOT NULL,
+  seccion           VARCHAR(80) NULL,          -- encabezado de sección previo a la línea ("PISOS"); solo cotizaciones creadas en Mirage
   area              VARCHAR(150) NULL,
   fabrica           VARCHAR(80) NULL,
   producto_id       INT UNSIGNED NULL,         -- NULL en ítems a medida (ej. sobres/muebles de baño)
@@ -115,6 +117,8 @@ CREATE TABLE cotizacion_items (
   cantidad          DECIMAL(14,2) NULL,
   unidad_medida     VARCHAR(30) NULL,
   cantidad_final    DECIMAL(14,2) NULL,
+  m2_por_caja       DECIMAL(10,4) NULL,        -- m² por caja o pieza (cotizaciones creadas en Mirage)
+  desperdicio_pct   DECIMAL(5,2) NULL,         -- % de desperdicio de la línea (cotizaciones creadas en Mirage)
   precio_unitario   DECIMAL(14,4) NULL,
   concepto_precio   VARCHAR(20) NOT NULL DEFAULT 'material',  -- 'material' | 'mano_obra' (columna "PRECIO MO")
   importe           DECIMAL(14,2) NULL,

@@ -17,6 +17,7 @@ import { Chat } from './pages/Chat';
 import { OPs } from './pages/OPs';
 import { OPForm } from './pages/OPForm';
 import { OPDetail } from './pages/OPDetail';
+import { CotizacionEditor } from './pages/CotizacionEditor';
 import './App.css';
 
 export default function App() {
@@ -44,6 +45,22 @@ export default function App() {
             <Route path="/ops" element={<OPs />} />
             <Route path="/ops/nueva" element={<OPForm />} />
             <Route path="/ops/:id" element={<OPDetail />} />
+            <Route
+              path="/cotizaciones/nueva"
+              element={
+                <AdminRoute>
+                  <CotizacionEditor />
+                </AdminRoute>
+              }
+            />
+            <Route
+              path="/cotizaciones/:id"
+              element={
+                <AdminRoute>
+                  <CotizacionEditor />
+                </AdminRoute>
+              }
+            />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/chat" element={<Chat />} />
             <Route

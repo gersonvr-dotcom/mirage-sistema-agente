@@ -661,6 +661,8 @@ export async function buscarCotizaciones({ numero, cliente, proyecto, limite = 1
   if (cliente) { where.push('c.nombre LIKE ?'); params.push(`%${cliente}%`); }
   if (proyecto) { where.push('p.nombre LIKE ?'); params.push(`%${proyecto}%`); }
   if (where.length === 0) return [];
+  // Los borradores (creados en Mirage y aún no enviados) no son algo que se le haya cotizado al cliente.
+  where.push("q.estado <> 'borrador'");
   const [rows] = await pool.query(
     `SELECT q.id, q.numero_cotizacion, DATE_FORMAT(q.fecha, '%Y-%m-%d') AS fecha, q.estado, c.nombre AS cliente, p.nombre AS proyecto,
             q.moneda, q.gran_total, q.descuento_total, q.descuento_pct, q.subtotal, q.transporte,
@@ -707,7 +709,7 @@ export async function historialPreciosProducto({ producto, cliente, limite = 40 
        JOIN cotizaciones q ON q.id = ci.cotizacion_id
        JOIN clientes c ON c.id = q.cliente_id
        JOIN proyectos p ON p.id = q.proyecto_id
-      WHERE REPLACE(CONCAT_WS('', ci.linea_catalogo, ci.cod_color, ci.descripcion), ' ', '') LIKE ?${filtroCliente}
+      WHERE q.estado <> 'borrador' AND REPLACE(CONCAT_WS('', ci.linea_catalogo, ci.cod_color, ci.descripcion), ' ', '') LIKE ?${filtroCliente}
       ORDER BY q.fecha DESC, q.id DESC, ci.orden
       LIMIT ?`,
     [...params, Math.min(Math.max(Number(limite) || 40, 1), 100)]

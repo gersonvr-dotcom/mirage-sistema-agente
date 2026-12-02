@@ -29,6 +29,7 @@ Copia esta lista en cada entrega y marca cada paso.
    | 10 | `migration_proveedores_progress.sql` | unifica PROGRESS en PROGRESS PROFILE (**ajusta datos**) |
    | 11 | `migration_documentos_manuales.sql` | carga manual de PIs (`documentos_op.origen`, `documentos_op_archivos`) |
    | 12 | `migration_cliente_alias.sql` | alias de clientes fusionados (`cliente_alias`) |
+| 13 | `migration_cotizaciones_borrador.sql` | columnas para cotizaciones creadas en Mirage (`cotizaciones.condiciones`, `cotizacion_items.seccion/m2_por_caja/desperdicio_pct`) |
 
 3. [ ] Volver a correr `db/verificar_migraciones.sql`: todas las filas en `1`.
 4. Escribir siempre desde phpMyAdmin o con `utf8mb4` (un `mysql -e` crudo corrompe tildes y ñ).
@@ -149,6 +150,35 @@ Notas:
 - Las lecturas se guardan 10 minutos en memoria para cuidar el límite diario de llamadas del plan de Zoho; un Restart App la vacía.
 - Los nombres de campo de Zoho (`Account_Name`, `Title`, `Email`, `Phone`, `Mobile`…) están en `src/services/crm.js`. Si la cuenta usa campos
   personalizados o nombres distintos, se ajustan ahí.
+
+## 4d. Crear cotizaciones (botón "Crear Cotización")
+Solo administradores. Arma una cotización con el mismo formato Excel de las de SharePoint, con los precios sugeridos de las cotizaciones
+anteriores, y la guarda como **borrador**. El Excel se descarga desde Mirage y se sube a mano a la carpeta de la OP: la app **no escribe en
+SharePoint**. Botón en la pantalla de un proyecto, de un cliente y en el chat.
+
+**Antes de reiniciar:** correr `db/migration_cotizaciones_borrador.sql` (migración #13; agrega 4 columnas nullable y es idempotente). Sin ella
+el chat y el resto siguen funcionando, pero guardar un borrador falla con `ER_BAD_FIELD_ERROR`.
+
+Cómo funciona y sus reglas:
+- **Precio sugerido** por línea (línea + código + acabado + formato): el último precio dado a **ese cliente**; si no hay, el promedio de las últimas 5
+  cotizaciones de esa línea a otros clientes (se marca "Revisar"); si no, queda en blanco. Solo cuentan precios de los últimos 12 meses, en USD y de
+  cotizaciones que no sean borrador. Todo se puede editar.
+- **Cálculo** igual al del Excel: desperdicio 5% por defecto, cajas enteras por m² por caja, importe = precio × m² finales, descuento %, transporte e IVA 13%
+  sobre (subtotal + transporte) o exonerado. Los totales del formulario los calcula el servidor con esas mismas fórmulas.
+- **Número**: AAAA-NNN-XX. Cada vendedor lleva su propio contador en el año; se sugiere el siguiente (ignorando números aislados muy por encima del resto,
+  que suelen ser errores de tipeo del Excel) y avisa si ya existe. Es editable.
+- **Borradores**: quedan en la tabla de cotizaciones con estado `borrador`. No cuentan como "lo que se le cotizó al cliente": el agente y las sugerencias de
+  precio los ignoran. Si luego se sube el Excel a SharePoint con el mismo número, la sincronización de cotizaciones lo reemplaza por el real.
+- **Plantilla**: `db/plantillas/cotizacion.xlsx` (logo, términos, cuentas bancarias y asesor por defecto de la empresa; sin datos de clientes). Se rehace con
+  `node scripts/crear_plantilla_cotizacion.mjs <cotización-real.xlsx>` y hay que revisar el resultado antes de commitearlo. El asesor técnico de cada
+  vendedor está en `db/plantillas/asesores.json` (siglas → nombre, celular, correo); agregar ahí a los demás.
+- Solo USD por ahora.
+
+Verificación tras el despliegue:
+1. [ ] Como administrador, abrir un proyecto → **Crear Cotización**: cliente y proyecto vienen elegidos; al escribir las siglas del vendedor aparece el número.
+2. [ ] "Cargar las líneas de otra cotización" con una cotización del mismo cliente: los precios dicen "Último precio a este cliente (fecha, número)".
+3. [ ] **Guardar y descargar Excel**: abrir el archivo en Excel y compararlo con una cotización real (formato, totales, términos, cuentas bancarias).
+4. [ ] Como operador, el botón no aparece y `/api/cotizaciones` responde 403.
 
 ## 5. Verificación con una consulta real
 - [ ] Como **administrador**, en el chat: «¿Qué constructora compró más m² en 2026?» → responde con el criterio (solo M2, sin
