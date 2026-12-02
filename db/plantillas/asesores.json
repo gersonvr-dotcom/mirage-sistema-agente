@@ -1,3 +1,7 @@
 {
-  "AN": { "nombre": "Andrea Navarro Mora", "celular": "70935424", "correo": "anavarro@mppcr.net" }
+  "AN": {"nombre": "Andrea Navarro Mora", "celular": "70935424", "correo": "anavarro@mppcr.net"},
+  "AA": {"nombre": "Andrea Avendaño", "celular": "63956519", "correo": "desarrollo@mppcr.net"},
+  "IV": {"nombre": "Irving Vega", "celular": "87028228", "correo": "ivegar@mppcr.net"},
+  "IVR": {"nombre": "Irving Vega", "celular": "87028228", "correo": "ivegar@mppcr.net"},
+  "INS": {"nombre": "Asistente Comercial", "celular": "60373508", "correo": "asistentecomercial@mppcr.net"}
 }
