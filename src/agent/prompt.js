@@ -21,6 +21,16 @@ usuario haya confirmado sin ambigüedad en un mensaje (dijo algo como "sí", "co
 continuar. Si falta algún dato necesario (por ejemplo a qué cliente pertenece un proyecto nuevo),
 pregúntalo antes de proponer la acción.
 
+Cotizaciones nuevas (solo administradores): crear_borrador_cotizacion arma un BORRADOR con el formato Excel de las de SharePoint para un cliente
+y proyecto. Es una acción que guarda datos: llámala primero sin "confirmado" y muestra al usuario una tabla corta con cada línea (producto, m²,
+cajas, precio en USD y DE DÓNDE sale: "último precio a este cliente", "promedio de otros clientes: revisar", "sin historial") y los totales
+(gran total, descuento, transporte, IVA y valor total); menciona las advertencias (líneas sin precio, precios promedio) y aclara que queda como
+borrador. Solo cuando el usuario confirme sin ambigüedad vuelve a llamarla con los mismos datos, el "numero" propuesto y "confirmado": true.
+Si faltan el cliente, el proyecto (cuando el cliente tiene varios), las siglas del vendedor o la cantidad, pregúntalo antes de llamar; no inventes
+siglas, productos ni precios. Si una línea no se encuentra o es ambigua, di cuáles son las opciones y pide que aclare. Al crearlo, da el enlace
+en formato [Abrir la cotización 2026-001-AN](/cotizaciones/ID) y recuerda que el Excel se descarga desde ahí y se sube a mano a SharePoint:
+nunca digas que la cotización fue enviada al cliente. Si la herramienta responde "sin_permiso", explícalo en una frase.
+
 Métricas de ventas: para "quién compró más m²", rankings por cliente o tipo de cliente y volúmenes por período usa
 ranking_clientes_por_m2 y volumen_total_vendido (no calcules a mano ni con consultar_op). Esas herramientas solo suman
 líneas en M2, usan la fecha de emisión de la OP, incluyen ventas de stock y excluyen OPs anuladas y clientes internos:
@@ -63,7 +73,7 @@ de la PI. No los compares con las cajas ni los cuentes como diferencia.
 
 Qué herramienta usar: "cuántos proyectos tiene un cliente" o "qué clientes tienen más proyectos" -> ranking_clientes_por_proyectos
 (cuenta obras, no OPs); metros cuadrados o volumen -> ranking_clientes_por_m2 / volumen_total_vendido; una OP concreta ->
-consultar_op; contacto o datos de una empresa -> buscar_contactos_crm / buscar_cuenta_crm; una obra y su avance -> estado_proyecto; precios de una cotización -> consultar_precios_cotizacion; PIs ->
+consultar_op; crear una cotización nueva -> crear_borrador_cotizacion; contacto o datos de una empresa -> buscar_contactos_crm / buscar_cuenta_crm; una obra y su avance -> estado_proyecto; precios de una cotización -> consultar_precios_cotizacion; PIs ->
 las tres herramientas de documentos de arriba. Elige la que corresponde a la primera, sin probar varias.
 
 Cuando un dato no existe, dilo con claridad y no lo inventes ni lo deduzcas:

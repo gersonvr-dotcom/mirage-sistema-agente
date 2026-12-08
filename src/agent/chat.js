@@ -11,7 +11,7 @@ const PROVIDERS = {
 const DEFAULT_PROVIDER = process.env.AGENT_PROVIDER || 'gemini';
 const LIMITE_TOKENS = Number(process.env.AGENT_TOKEN_LIMIT) || 200000;
 
-const ACCIONES_ESCRITURA = new Set(['crear_proyecto', 'editar_proyecto', 'eliminar_proyecto']);
+const ACCIONES_ESCRITURA = new Set(['crear_proyecto', 'editar_proyecto', 'eliminar_proyecto', 'crear_borrador_cotizacion']);
 
 function fueEjecutada(toolCall) {
   const r = toolCall.result;

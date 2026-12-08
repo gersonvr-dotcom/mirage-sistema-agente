@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import ExcelJS from 'exceljs';
-import { readFileSync } from 'node:fs';
+import { asesores } from '../services/asesores.js';
 import {
   ErrorCotizacion, vendedoresConocidos, sugerirNumero, existeNumero, buscarCatalogo, sugerirPrecios, buscarCotizacionesParaDuplicar,
   obtenerCotizacion, guardarBorrador,
@@ -12,14 +12,6 @@ import { esNumeroValido } from '../services/cotizacionNumero.js';
 
 /** Crear cotizaciones: solo administradores (se montan con requireRole('administrador') en server.js). */
 export const cotizacionesRouter = Router();
-
-const asesores = (() => {
-  try {
-    return JSON.parse(readFileSync(new URL('../../db/plantillas/asesores.json', import.meta.url), 'utf8'));
-  } catch {
-    return {};
-  }
-})();
 
 // Las notas que se ofrecen salen de la propia plantilla (la lista desplegable que ya usan los vendedores).
 let notasSugeridas = null;

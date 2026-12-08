@@ -163,3 +163,30 @@ test('el agente no ve los borradores como cotizaciones dadas al cliente', saltar
   assert.ok(!historial.some((h) => Number(h.precio_unitario) === 99), 'el precio del borrador no aparece');
   assert.ok(!historial.some((h) => h.numero_cotizacion === '2026-200-AN'));
 });
+
+test('herramienta del agente con la BD real: resumen sin guardar y, al confirmar, un borrador que se vuelve a abrir', saltar, async () => {
+  const { crearBorradorCotizacion } = await import('../src/agent/toolsCotizaciones.js');
+  const pedido = { cliente: 'CLIENTE A', proyecto: 'OBRA A', vendedor: 'AN', lineas: [{ producto: 'GLOCAL GC 07', acabado: 'NAT', formato: '60X60X9MM', cantidad: 100 }] };
+  const antes = (await pool.query("SELECT COUNT(*) AS n FROM cotizaciones WHERE estado = 'borrador'"))[0][0].n;
+
+  const previa = await crearBorradorCotizacion(pedido, { rol: 'administrador', usuarioId: 1 });
+  assert.equal(previa.requiereConfirmacion, true);
+  assert.equal(previa.resumen.lineas[0].precio_usd, 24, 'último precio dado a CLIENTE A');
+  assert.match(previa.resumen.lineas[0].origen_precio, /último precio a este cliente/);
+  assert.equal(previa.resumen.lineas[0].cajas, 98, '105 m² con desperdicio en cajas de 1.08 (m² por caja de la OP)');
+  assert.equal((await pool.query("SELECT COUNT(*) AS n FROM cotizaciones WHERE estado = 'borrador'"))[0][0].n, antes, 'sin confirmar no se guarda nada');
+
+  const creada = await crearBorradorCotizacion({ ...pedido, numero: previa.resumen.numero, confirmado: true }, { rol: 'administrador', usuarioId: 1 });
+  assert.equal(creada.creado, true);
+  assert.equal(creada.enlace, `/cotizaciones/${creada.id}`);
+  const c = await db.obtenerCotizacion(creada.id);
+  assert.equal(c.estado, 'borrador');
+  assert.equal(c.numero, previa.resumen.numero);
+  assert.equal(c.asesor.nombre, 'Andrea Navarro Mora');
+  assert.equal(c.lineas[0].cantidad, 100);
+  assert.equal(c.lineas[0].precio_unitario, 24);
+
+  const ambigua = await crearBorradorCotizacion({ ...pedido, lineas: [{ producto: 'GLOCAL GC 07', cantidad: 10 }] }, { rol: 'administrador' });
+  assert.equal(ambigua.sin_crear, true, 'sin acabado hay dos líneas (NAT y ST) y se pide aclarar');
+  assert.equal(ambigua.problemas[0].candidatas.length, 2);
+});

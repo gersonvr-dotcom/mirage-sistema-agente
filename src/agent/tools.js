@@ -20,6 +20,7 @@ import { buscarProyectosSimilares } from '../services/proyectosSimilares.js';
 import { puedeVerPrecios, sinCamposDePrecio } from '../services/permisosPrecios.js';
 import { listarDocumentosOP, leerDocumentoOP, validarPiVsOp } from './toolsDocumentos.js';
 import { buscarCuentaCrm, buscarContactosCrm } from './toolsCrm.js';
+import { crearBorradorCotizacion } from './toolsCotizaciones.js';
 
 export { puedeVerPrecios, sinCamposDePrecio };
 
@@ -312,6 +313,41 @@ export const TOOL_DEFINITIONS = [
     },
   },
   {
+    name: 'crear_borrador_cotizacion',
+    description: 'SOLO ADMINISTRADORES. Crea un BORRADOR de cotización (Excel con el formato de las de SharePoint) para un cliente y proyecto, con los productos y m² que pida el usuario. Busca cada producto entre las líneas ya cotizadas y sugiere el precio: el último dado a ese cliente o el promedio de otros clientes. Es una acción que guarda datos: primero llámala SIN "confirmado" para obtener el resumen (líneas, precio con su origen, totales), muéstraselo al usuario y pídele confirmación; solo después vuelve a llamarla con los mismos datos y "confirmado": true. Nunca envía nada al cliente ni escribe en SharePoint: devuelve un enlace para revisar el borrador y descargar el Excel. Si faltan el cliente, el proyecto, las siglas del vendedor o la cantidad, pregúntaselos al usuario antes de llamar.',
+    parametersJsonSchema: {
+      type: 'object',
+      properties: {
+        cliente: { type: 'string', description: 'Nombre (o parte) del cliente.' },
+        proyecto: { type: 'string', description: 'Nombre (o parte) del proyecto. Opcional si el cliente tiene un solo proyecto.' },
+        vendedor: { type: 'string', description: 'Siglas del vendedor para el número de cotización (por ejemplo AN, AA, IV). Pregúntalas si el usuario no las dijo.' },
+        lineas: {
+          type: 'array',
+          description: 'Productos de la cotización.',
+          items: {
+            type: 'object',
+            properties: {
+              producto: { type: 'string', description: 'Línea y código, por ejemplo "ELYSIAN EY 01".' },
+              acabado: { type: 'string', description: 'Opcional: acabado, por ejemplo "SP R9".' },
+              formato: { type: 'string', description: 'Opcional: formato, por ejemplo "120X120X9".' },
+              cantidad: { type: 'number', description: 'Cantidad pedida en m² (antes del desperdicio).' },
+              precio_unitario: { type: 'number', description: 'Opcional: precio en USD si el usuario lo indica; si no, se sugiere uno.' },
+              desperdicio_pct: { type: 'number', description: 'Opcional: % de desperdicio (5 por defecto).' },
+            },
+            required: ['producto', 'cantidad'],
+          },
+        },
+        descuento_pct: { type: 'number', description: 'Opcional: descuento global en %.' },
+        transporte: { type: 'number', description: 'Opcional: transporte en USD.' },
+        iva: { type: 'string', enum: ['iva', 'exonerado'], description: 'Opcional: "iva" (13%, por defecto) o "exonerado".' },
+        notas: { type: 'array', items: { type: 'string' }, description: 'Opcional: notas bajo el pie, una por elemento.' },
+        numero: { type: 'string', description: 'Al confirmar, el número propuesto en el resumen; si no se indica se sugiere uno.' },
+        confirmado: { type: 'boolean', description: 'true solo si el usuario ya confirmó el resumen explícitamente.' },
+      },
+      required: ['cliente', 'lineas'],
+    },
+  },
+  {
     name: 'buscar_cuenta_crm',
     description: 'Busca una cuenta (empresa o cliente) en el CRM Zoho y devuelve teléfono, sitio web, industria, tipo, responsable y cuenta padre. Tolera variantes del nombre y siglas ("RM Arquitectura" ~ "Richard Müller Arquitectos"): si la coincidencia no es exacta, dilo al usuario. Si hay varias cuentas parecidas devuelve ambiguo:true con candidatos. Si el CRM no está conectado responde crm_no_configurado. Solo lectura.',
     parametersJsonSchema: {
@@ -362,6 +398,8 @@ export async function ejecutarTool(name, input, ctx = {}) {
       return leerDocumentoOP(input, ctx);
     case 'validar_pi_vs_op':
       return validarPiVsOp(input, ctx);
+    case 'crear_borrador_cotizacion':
+      return crearBorradorCotizacion(input, ctx);
     case 'buscar_cuenta_crm':
       return buscarCuentaCrm(input);
     case 'buscar_contactos_crm':

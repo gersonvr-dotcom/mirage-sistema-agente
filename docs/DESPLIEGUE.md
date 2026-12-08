@@ -174,11 +174,17 @@ Cómo funciona y sus reglas:
   vendedor está en `db/plantillas/asesores.json` (siglas → nombre, celular, correo); agregar ahí a los demás.
 - Solo USD por ahora.
 
+**Desde el chat** (solo administradores): «Créale una cotización a LHC, proyecto GE 5 ZAPOTAL, vendedor AN: 100 m² de ELYSIAN EY 01 SP R9 120X120X9».
+La herramienta `crear_borrador_cotizacion` busca cada producto entre las líneas ya cotizadas, sugiere el precio y primero muestra un **resumen** (líneas, de dónde
+sale cada precio, totales) sin guardar nada; solo si el usuario confirma crea el **borrador** y da el enlace. Si falta el cliente, el proyecto, las siglas del
+vendedor o la cantidad, pregunta; si un producto no existe o es ambiguo, lo dice. Queda en la auditoría del agente como cualquier acción de escritura.
+
 Verificación tras el despliegue:
 1. [ ] Como administrador, abrir un proyecto → **Crear Cotización**: cliente y proyecto vienen elegidos; al escribir las siglas del vendedor aparece el número.
 2. [ ] "Cargar las líneas de otra cotización" con una cotización del mismo cliente: los precios dicen "Último precio a este cliente (fecha, número)".
 3. [ ] **Guardar y descargar Excel**: abrir el archivo en Excel y compararlo con una cotización real (formato, totales, términos, cuentas bancarias).
 4. [ ] Como operador, el botón no aparece y `/api/cotizaciones` responde 403.
+5. [ ] En el chat como administrador: pedir una cotización con una frase, confirmar el resumen y abrir el enlace del borrador; como operador, el agente dice que no tiene permiso.
 
 ## 5. Verificación con una consulta real
 - [ ] Como **administrador**, en el chat: «¿Qué constructora compró más m² en 2026?» → responde con el criterio (solo M2, sin
